@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بيتزا بلال - مطعم فاخر للبيتزا</title>
+<style>
+:root{
+  --primary:#e63946;
+  --secondary:#f4a261;
+  --background:#fafafa;
+  --card:#fff;
+  --text:#222;
+  --dark-bg:#1a1a1a;
+  --dark-card:#333;
+  --dark-text:#eee;
+  --accent:#457b9d;
+}
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: var(--background);
+  color: var(--text);
+  transition: all 0.3s;
+  padding-bottom: 300px; /* مساحة للسلة أسفل الصفحة */
+}
+body.dark {
+  background: var(--dark-bg);
+  color: var(--dark-text);
+}
+header {
+  background: var(--primary);
+  color:#fff;
+  padding:20px;
+  text-align:center;
+}
+header h1 { margin:0; font-size:2rem; }
+header p { margin:5px 0 0; font-size:1.1rem; }
+nav {
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  background: var(--secondary);
+  padding:10px;
+}
+nav button {
+  padding:10px 20px;
+  border:none;
+  background: var(--accent);
+  color:#fff;
+  cursor:pointer;
+  border-radius:8px;
+  font-size:16px;
+  transition:0.3s;
+}
+nav button:hover { background:#a8dadc; color:#000; }
+#menu {
+  padding:20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:20px;
+}
+.item {
+  background: var(--card);
+  border-radius:12px;
+  padding:15px;
+  box-shadow:0 0 15px rgba(0,0,0,0.1);
+  text-align:center;
+  transition: all 0.3s;
+  overflow:hidden;
+}
+body.dark .item { background: var(--dark-card); }
+.item img {
+  width:100%;
+  border-radius:12px;
+  height:200px;
+  object-fit:cover;
+  transition: transform 0.3s ease;
+}
+.item img:hover { transform: scale(1.1); }
+.item h3 { margin:10px 0 5px; }
+.item p { margin:5px 0; font-weight:bold; }
+.item button {
+  margin-top:10px;
+  background: var(--primary);
+  color:#fff;
+  border:none;
+  padding:10px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:0.3s;
+}
+body.dark .item button { background:#f4a261; color:#222; }
+/* السلة أسفل الصفحة */
+#cart {
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  background: var(--card);
+  padding:15px;
+  box-shadow:0 -3px 15px rgba(0,0,0,0.2);
+  display:flex;
+  flex-direction: column;
+  align-items: center;
+  z-index:1000;
+  transition:0.3s;
+}
+body.dark #cart { background: var(--dark-card); }
+#cartHeader {
+  width:100%;
+  display:flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor:pointer;
+}
+#cartHeader h3 { margin:0; }
+#cartHeader button {
+  background:none;
+  border:none;
+  font-size:1.5rem;
+  cursor:pointer;
+}
+#cartItems {
+  width:100%;
+  max-height:150px;
+  overflow-y:auto;
+  text-align:center;
+  margin:10px 0;
+}
+#cartTotal {
+  font-weight:bold;
+  margin-bottom:10px;
+}
+#checkout {
+  background:var(--accent);
+  color:#fff;
+  padding:12px 20px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:1rem;
+  font-weight:bold;
+  transition:0.3s;
+}
+body.dark #checkout { background:#f4a261; color:#222; }
+.language-switcher {
+  margin:15px 0;
+  text-align:center;
+}
+.language-switcher button {
+  padding:8px 15px;
+  border-radius:8px;
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  cursor:pointer;
+  margin:0 5px;
+}
+form {
+  display:flex;
+  flex-direction: column;
+  gap:10px;
+  width:100%;
+  max-width:320px;
+  margin-bottom:10px;
+}
+form input { width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-size:1rem; }
+footer {
+  margin-top:50px;
+  text-align:center;
+  padding:20px;
+  background: var(--accent);
+  color:white;
+}
+@media (max-width:600px){
+  #menu { grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+  .item img { height:180px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">بيتزا بلال - مطعم فاخر للبيتزا</h1>
+  <p id="subtitle">ألذ البيتزا والسناك مع خدمة سريعة</p>
+</header>
+
+<div class="language-switcher">
+  <button onclick="switchLanguage('ar')">العربية</button>
+  <button onclick="switchLanguage('en')">English</button>
+  <button onclick="toggleDarkMode()">الوضع الليلي 🌙</button>
+</div>
+
+<section id="menu"></section>
+
+<!-- السلة أسفل الصفحة -->
+<div id="cart">
+  <div id="cartHeader" onclick="toggleCart()">
+    <h3 id="cartTitle">سلتك</h3>
+    <button id="toggleCartBtn">⬆️</button>
+  </div>
+  <div id="cartItems">السلة فارغة</div>
+  <div id="cartTotal">الإجمالي: 0 DH</div>
+  <form id="customerForm">
+    <input type="text" id="customerName" placeholder="الاسم الكامل" required />
+    <input type="text" id="customerAddress" placeholder="العنوان الكامل" required />
+    <input type="text" id="customerPhone" placeholder="رقم الهاتف" required />
+  </form>
+  <button id="checkout" onclick="sendWhatsAppOrder()">أرسل الطلب الآن عبر واتساب</button>
+</div>
+
+<footer>
+  <p>© 2025 بيتزا بلال • الهاتف: 0718786190</p>
+</footer>
+
+<script>
+const products = [
+  { name_ar: "بيتزا مارغريتا", name_en: "Margherita Pizza", price: 40, img: "https://i.imgur.com/3ZQ3ZQz.jpeg" },
+  { name_ar: "بيتزا دجاج", name_en: "Chicken Pizza", price: 55, img: "https://i.imgur.com/tYQ5q1h.jpeg" },
+  { name_ar: "هجينة صوص حار", name_en: "Spicy Mix", price: 30, img: "https://i.imgur.com/H7aQ5dO.jpeg" },
+  { name_ar: "بيتزا خضار", name_en: "Vegetable Pizza", price: 35, img: "https://i.imgur.com/8nZjGzM.jpeg" },
+  { name_ar: "بيتزا بيبيروني", name_en: "Pepperoni Pizza", price: 50, img: "https://i.imgur.com/q2z5LzY.jpeg" }
+];
+
+let cartArr = [];
+let currentLang = 'ar';
+let cartVisible = true;
+
+function renderMenu() {
+  const menu = document.getElementById('menu');
+  menu.innerHTML = '';
+  products.forEach((p,i)=>{
+    menu.innerHTML += `<div class="item">
+      <img src="${p.img}" />
+      <h3>${currentLang==='ar'?p.name_ar:p.name_en}</h3>
+      <p>${p.price} DH</p>
+      <button onclick="addToCart(${i})">${currentLang==='ar'?'أضف للسلة':'Add to Cart'}</button>
+    </div>`;
+  });
+}
+
+function addToCart(i){ 
+  cartArr.push(products[i]); 
+  renderCart(); 
+}
+
+function renderCart() {
+  const cartBox = document.getElementById('cartItems');
+  const totalBox = document.getElementById('cartTotal');
+  cartBox.innerHTML = cartArr.length === 0 ? (currentLang==='ar'?'السلة فارغة':'Cart is empty') : cartArr.map(p=>`<p>• ${currentLang==='ar'?p.name_ar:p.name_en} - ${p.price} DH</p>`).join('');
+  const total = cartArr.reduce((sum,p)=>sum+p.price,0);
+  totalBox.textContent = (currentLang==='ar'?'الإجمالي: ':'Total: ') + total + ' DH';
+}
+
+function sendWhatsAppOrder() {
+  if(cartArr.length===0) return alert(currentLang==='ar'?'السلة فارغة':'Cart is empty');
+  const name = document.getElementById('customerName').value.trim();
+  const address = document.getElementById('customerAddress').value.trim();
+  const phone = document.getElementById('customerPhone').value.trim();
+  if(!name||!address||!phone) return alert(currentLang==='ar'?'الرجاء إدخال الاسم والعنوان ورقم الهاتف':'Please enter name, address, and phone');
+  let msg = cartArr.map(p=>`- ${p.name_ar} (${p.price} DH)`).join('%0A');
+  let url = `https://wa.me/212718786190?text=طلب جديد:%0Aالاسم: ${encodeURIComponent(name)}%0Aالعنوان: ${encodeURIComponent(address)}%0Aرقم الهاتف: ${encodeURIComponent(phone)}%0A${msg}`;
+  window.open(url,'_blank');
+}
+
+function switchLanguage(lang) {
+  currentLang=lang;
+  document.getElementById('title').textContent = lang==='ar'?'بيتزا بلال - مطعم فاخر للبيتزا':'Bilal Pizza - Premium Pizza';
+  document.getElementById('subtitle').textContent = lang==='ar'?'ألذ البيتزا والسناك مع خدمة سريعة':'Delicious Pizza & Snacks with Fast Service';
+  document.getElementById('cartTitle').textContent = lang==='ar'?'سلتك':'Your Cart';
+  document.getElementById('checkout').textContent = lang==='ar'?'أرسل الطلب الآن عبر واتساب':'Send Order via WhatsApp';
+  renderMenu(); renderCart();
+}
+
+function toggleDarkMode() { document.body.classList.toggle('dark'); }
+
+function toggleCart() {
+  const cartDiv = document.getElementById('cartItems');
+  const totalDiv = document.getElementById('cartTotal');
+  const formDiv = document.getElementById('customerForm');
+  const checkoutBtn = document.getElementById('checkout');
+  const toggleBtn = document.getElementById('toggleCartBtn');
+
+  cartVisible = !cartVisible;
+  cartDiv.style.display = cartVisible ? 'block' : 'none';
+  totalDiv.style.display = cartVisible ? 'block' : 'none';
+  formDiv.style.display = cartVisible ? 'flex' : 'none';
+  checkoutBtn.style.display = cartVisible ? 'block' : 'none';
+  toggleBtn.textContent = cartVisible ? '⬆️' : '⬇️';
+}
+
+renderMenu();
+renderCart();
+</script>
+</body>
+</html>
